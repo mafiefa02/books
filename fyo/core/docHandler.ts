@@ -98,7 +98,9 @@ export class DocHandler {
       throw new NotFoundError(`Schema not found for ${schemaName}`);
     }
 
-    const doc = new Model!(schema, data, this.fyo, isRawValueMap);
+    Model ??= Doc;
+
+    const doc = new Model(schema, data, this.fyo, isRawValueMap);
     doc.name ??= this.getTemporaryName(schema);
     if (cacheDoc) {
       this.#addToCache(doc);

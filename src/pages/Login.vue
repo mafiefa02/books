@@ -153,9 +153,12 @@ import { defineComponent, ref } from 'vue';
 
 export default defineComponent({
   name: 'Login',
+  props: {
+    initialCompanyId: { type: String, default: '' },
+  },
   emits: ['login'],
-  setup(_, { emit }) {
-    const companyId = ref('');
+  setup(props, { emit }) {
+    const companyId = ref(props.initialCompanyId);
     const username = ref('');
     const password = ref('');
     const error = ref('');

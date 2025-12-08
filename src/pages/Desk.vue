@@ -17,6 +17,7 @@ import { toggleSidebar } from 'src/utils/ui';
         "
         :dark-mode="darkMode"
         @change-db-file="$emit('change-db-file')"
+        @logout="$emit('logout')"
       />
     </Transition>
 
@@ -88,7 +89,7 @@ export default defineComponent({
   props: {
     darkMode: { type: Boolean, default: false },
   },
-  emits: ['change-db-file'],
+  emits: ['change-db-file', 'logout'],
 });
 </script>
 

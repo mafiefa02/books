@@ -31,9 +31,13 @@ export async function initializeInstance(
 
   setDeviceId(fyo);
   if (!isNew) {
-    await setVersion(fyo);
-    await setInstanceId(fyo);
-    await setOpenCount(fyo);
+    try {
+      await setVersion(fyo);
+      await setInstanceId(fyo);
+      await setOpenCount(fyo);
+    } catch (e) {
+      console.warn('Initialization side-effects failed', e);
+    }
   }
 
   await setCurrencySymbols(fyo);

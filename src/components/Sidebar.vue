@@ -178,6 +178,22 @@
         </p>
       </button>
 
+      <button
+        class="
+          flex
+          text-sm text-gray-600
+          dark:text-gray-500
+          hover:text-gray-800
+          dark:hover:text-gray-400
+          gap-1
+          items-center
+        "
+        @click="$emit('logout')"
+      >
+        <feather-icon name="log-out" class="h-4 w-4 flex-shrink-0" />
+        <p>{{ t`Logout` }} ({{ currentUser }})</p>
+      </button>
+
       <p
         v-if="showDevMode"
         class="text-xs text-gray-500 select-none cursor-pointer"
@@ -238,7 +254,7 @@ export default defineComponent({
   props: {
     darkMode: { type: Boolean, default: false },
   },
-  emits: ['change-db-file', 'toggle-darkmode'],
+  emits: ['change-db-file', 'toggle-darkmode', 'logout'],
   setup() {
     return {
       languageDirection: inject(languageDirectionKey),
@@ -263,6 +279,9 @@ export default defineComponent({
   computed: {
     appVersion() {
       return fyo.store.appVersion;
+    },
+    currentUser() {
+      return fyo.auth.user;
     },
   },
   async mounted() {

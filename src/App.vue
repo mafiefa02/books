@@ -23,6 +23,7 @@
       class="flex-1"
       :dark-mode="darkMode"
       @change-db-file="showDbSelector"
+      @logout="handleLogout"
     />
     <DatabaseSelector
       v-if="activeScreen === 'DatabaseSelector'"
@@ -30,7 +31,11 @@
       @new-database="newDatabase"
       @file-selected="fileSelected"
     />
-    <Login v-if="activeScreen === 'Login'" @login="handleLogin" />
+    <Login
+      v-if="activeScreen === 'Login'"
+      @login="handleLogin"
+      :initial-company-id="lastCompanyId"
+    />
     <SetupWizard
       v-if="activeScreen === 'SetupWizard'"
       @setup-complete="setupComplete"
@@ -126,11 +131,13 @@ export default defineComponent({
       dbPath: '',
       companyName: '',
       darkMode: false,
+      lastCompanyId: '',
     } as {
       activeScreen: null | Screen;
       dbPath: string;
       companyName: string;
       darkMode: boolean | undefined;
+      lastCompanyId: string;
     };
   },
   computed: {
@@ -181,24 +188,51 @@ export default defineComponent({
       }
 
       try {
-        // Temporarily connect to validate credentials
-        await this.showSetupWizardOrDesk(file.dbPath);
+        const { countryCode, error, actionSymbol } = await connectToDatabase(
+          this.fyo,
+          file.dbPath
+        );
+
+        if (!countryCode && error && actionSymbol) {
+          return await this.handleConnectionFailed(error, actionSymbol);
+        }
+
+        // Register User model to ensure we get a User instance with login method
+        fyo.doc.registerModels({ User });
 
         // Check credentials
         // Note: fyo.doc.getDoc will fail if user doesn't exist
         try {
-          const userDoc = (await fyo.doc.getDoc(
-            'User',
-            username as string
-          )) as User;
+          // Resolve User ID: check if input username is ID, else search by username field
+          let userDoc;
+          try {
+            userDoc = (await fyo.doc.getDoc(
+              'User',
+              username as string
+            )) as User;
+          } catch (e) {
+            // Not found by ID, try finding by username field
+            const users = (await fyo.db.getAll('User', {
+              filters: { username: username },
+            })) as User[];
+            if (users.length > 0) {
+              userDoc = (await fyo.doc.getDoc('User', users[0].name)) as User;
+            } else {
+              throw e;
+            }
+          }
+
+          fyo.auth.user = userDoc.name;
+
           const isValid = await userDoc.login(password as string);
 
           if (!isValid) {
+            fyo.auth.user = '';
             setError(this.t`Invalid Password`);
             return;
           }
 
-          fyo.auth.user = username;
+          await this.showSetupWizardOrDesk(file.dbPath);
 
           if (userDoc.isSuperAdmin) {
             await this.showDbSelector();
@@ -206,6 +240,7 @@ export default defineComponent({
           // If regular user, we are already connected to the correct DB via showSetupWizardOrDesk
           // so we just stay on Desk (which showSetupWizardOrDesk sets activeScreen to)
         } catch (e) {
+          fyo.auth.user = '';
           console.error(e);
           setError(this.t`Invalid Username or Password`);
           // Disconnect if failed login to reset state?
@@ -216,9 +251,20 @@ export default defineComponent({
           }
         }
       } catch (error) {
+        fyo.auth.user = '';
         setError(this.t`Could not connect to database`);
         console.error(error);
       }
+    },
+    handleLogout(): void {
+      const files = fyo.config.get('files', []) || [];
+      const file = files.find((f: any) => f.dbPath === this.dbPath);
+      if (file) {
+        this.lastCompanyId = file.companyIdentifier || file.id;
+      }
+
+      fyo.auth.user = '';
+      this.activeScreen = Screen.Login;
     },
     async setSearcher(): Promise<void> {
       this.searcher = new Search(fyo);
