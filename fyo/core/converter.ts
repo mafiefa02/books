@@ -108,6 +108,9 @@ export class Converter {
       const field = fieldValueMap[fieldname];
       const rawValue = rawValueMap[fieldname];
       if (!field) {
+        if (fieldname === 'name') {
+          docValueMap[fieldname] = rawValue as string;
+        }
         continue;
       }
 
@@ -135,6 +138,13 @@ export class Converter {
     for (const fieldname in docValueMap) {
       const field = fieldValueMap[fieldname];
       const docValue = docValueMap[fieldname];
+
+      if (!field) {
+        if (fieldname === 'name') {
+          rawValueMap[fieldname] = docValue as string;
+        }
+        continue;
+      }
 
       if (Array.isArray(docValue)) {
         const parentSchemaName = (field as TargetField).target;

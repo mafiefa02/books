@@ -167,7 +167,12 @@ export class DatabaseHandler extends DatabaseBase {
 
     const docSingleValue: SingleValue<DocValue> = [];
     for (const sv of rawSingleValue) {
-      const field = this.fieldMap[sv.parent][sv.fieldname];
+      const field = this.fieldMap[sv.parent]?.[sv.fieldname];
+
+      if (!field) {
+        continue;
+      }
+
       const value = Converter.toDocValue(sv.value, field, this.#fyo);
 
       docSingleValue.push({

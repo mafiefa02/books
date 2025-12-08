@@ -58,6 +58,7 @@ import { ERPNextSyncQueue } from './baseModels/ERPNextSyncQueue/ERPNextSyncQueue
 import { FetchFromERPNextQueue } from './baseModels/FetchFromERPNextQueue/FetchFromERPNextQueue';
 import { IntegrationErrorLog } from './baseModels/IntegrationErrorLog/IntegrationErrorLog';
 import { ItemEnquiry } from './baseModels/ItemEnquiry/ItemEnquiry';
+import { User } from './baseModels/User/User';
 
 export const models = {
   Account,
@@ -98,6 +99,7 @@ export const models = {
   PrintTemplate,
   Tax,
   TaxSummary,
+  User,
   // Inventory Models
   InventorySettings,
   StockMovement,

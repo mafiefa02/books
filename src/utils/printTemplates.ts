@@ -353,6 +353,7 @@ function getPrintTemplateDocHints(
   }
 
   for (const field of fields) {
+    if (!field) continue;
     const { fieldname, fieldtype, label, meta } = field;
     if (fieldtype === FieldTypeEnum.Attachment || meta) {
       continue;
@@ -398,6 +399,7 @@ async function getPrintTemplateDocValues(doc: Doc, fieldnames?: string[]) {
 
   // Set Formatted Doc Data
   for (const field of fields) {
+    if (!field) continue;
     const { fieldname, fieldtype, meta } = field;
     if (fieldtype === FieldTypeEnum.Attachment || meta) {
       continue;

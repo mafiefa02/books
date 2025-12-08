@@ -28,10 +28,14 @@ export async function initializeInstance(
   await checkSingleLinks(fyo);
   await setSingles(fyo);
   await setCreds(fyo);
-  await setVersion(fyo);
+
   setDeviceId(fyo);
-  await setInstanceId(fyo);
-  await setOpenCount(fyo);
+  if (!isNew) {
+    await setVersion(fyo);
+    await setInstanceId(fyo);
+    await setOpenCount(fyo);
+  }
+
   await setCurrencySymbols(fyo);
 }
 
@@ -115,7 +119,7 @@ async function setCreds(fyo: Fyo) {
   fyo.auth.user = email ?? user;
 }
 
-async function setVersion(fyo: Fyo) {
+export async function setVersion(fyo: Fyo) {
   const version = (await fyo.getValue(
     ModelNameEnum.SystemSettings,
     'version'
@@ -138,7 +142,7 @@ function setDeviceId(fyo: Fyo) {
   fyo.store.deviceId = deviceId;
 }
 
-async function setInstanceId(fyo: Fyo) {
+export async function setInstanceId(fyo: Fyo) {
   const systemSettings = await fyo.doc.getDoc(ModelNameEnum.SystemSettings);
   if (!systemSettings.instanceId) {
     await systemSettings.setAndSync('instanceId', getRandomString());
@@ -162,7 +166,7 @@ export async function setCurrencySymbols(fyo: Fyo) {
   ) as Record<string, string | undefined>;
 }
 
-async function setOpenCount(fyo: Fyo) {
+export async function setOpenCount(fyo: Fyo) {
   const misc = await fyo.doc.getDoc(ModelNameEnum.Misc);
   let openCount = misc.openCount as number | null;
 

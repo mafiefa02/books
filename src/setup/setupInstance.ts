@@ -20,6 +20,9 @@ import { createRegionalRecords } from 'src/regional';
 import {
   initializeInstance,
   setCurrencySymbols,
+  setVersion,
+  setInstanceId,
+  setOpenCount,
 } from 'src/utils/initialization';
 import { getRandomString } from 'utils';
 import { getDefaultLocations, getDefaultUOMs } from 'utils/defaults';
@@ -39,7 +42,12 @@ export default async function setupInstance(
   fyo.store.skipTelemetryLogging = true;
   await initializeDatabase(dbPath, country, fyo);
   await createDefaultAdminUser(fyo);
+
+  await setVersion(fyo);
   await updateSystemSettings(setupWizardOptions, fyo);
+  await setInstanceId(fyo);
+  await setOpenCount(fyo);
+
   await updateAccountingSettings(setupWizardOptions, fyo);
   await updatePrintSettings(setupWizardOptions, fyo);
 
@@ -73,7 +81,7 @@ async function createDefaultAdminUser(fyo: Fyo) {
     name: 'Administrator',
     createdBy: 'Administrator',
     modifiedBy: 'Administrator',
-    creation: new Date(),
+    created: new Date(),
     modified: new Date(),
     docstatus: 0,
   };
