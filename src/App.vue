@@ -30,6 +30,7 @@
       @new-database="newDatabase"
       @file-selected="fileSelected"
     />
+    <Login v-if="activeScreen === 'Login'" @login="handleLogin" />
     <SetupWizard
       v-if="activeScreen === 'SetupWizard'"
       @setup-complete="setupComplete"
@@ -54,6 +55,7 @@ import { handleErrorWithDialog } from './errorHandling';
 import { fyo } from './initFyo';
 import DatabaseSelector from './pages/DatabaseSelector.vue';
 import Desk from './pages/Desk.vue';
+import Login from './pages/Login.vue';
 import SetupWizard from './pages/SetupWizard/SetupWizard.vue';
 import setupInstance from './setup/setupInstance';
 import { SetupWizardOptions } from './setup/types';
@@ -75,11 +77,13 @@ import {
   updateERPNSyncSettings,
 } from './utils/erpnextSync';
 import { ERPNextSyncSettings } from 'models/baseModels/ERPNextSyncSettings/ERPNextSyncSettings';
+import { User } from 'models/baseModels/User/User';
 
 enum Screen {
   Desk = 'Desk',
   DatabaseSelector = 'DatabaseSelector',
   SetupWizard = 'SetupWizard',
+  Login = 'Login',
 }
 
 export default defineComponent({
@@ -89,6 +93,7 @@ export default defineComponent({
     SetupWizard,
     DatabaseSelector,
     WindowsTitleBar,
+    Login,
   },
   setup() {
     const keys = useKeys();
@@ -138,25 +143,82 @@ export default defineComponent({
       this.languageDirection = getLanguageDirection(value);
     },
   },
-  async mounted() {
-    await this.setInitialScreen();
+  mounted() {
+    this.setInitialScreen();
     const darkMode = !!fyo.singles.SystemSettings?.darkMode;
     setDarkMode(darkMode);
     this.darkMode = darkMode;
   },
   methods: {
-    async setInitialScreen(): Promise<void> {
-      const lastSelectedFilePath = fyo.config.get('lastSelectedFilePath', null);
+    setInitialScreen(): void {
+      this.activeScreen = Screen.Login;
+    },
+    async handleLogin({
+      companyId,
+      username,
+      password,
+      setError,
+    }: any): Promise<void> {
+      if (!companyId) {
+        if (username === 'Administrator' && password === 'admin') {
+          fyo.auth.user = username;
+          await this.showDbSelector();
+          return;
+        } else {
+          return;
+        }
+      }
 
-      if (
-        typeof lastSelectedFilePath !== 'string' ||
-        !lastSelectedFilePath.length
-      ) {
-        this.activeScreen = Screen.DatabaseSelector;
+      const files = fyo.config.get('files', []) || [];
+      // Match string or number to handle various id types
+      const file = files.find(
+        (f) => f.companyIdentifier === companyId || f.id === companyId
+      );
+
+      if (!file) {
+        setError(this.t`Invalid Company ID`);
         return;
       }
 
-      await this.fileSelected(lastSelectedFilePath);
+      try {
+        // Temporarily connect to validate credentials
+        await this.showSetupWizardOrDesk(file.dbPath);
+
+        // Check credentials
+        // Note: fyo.doc.getDoc will fail if user doesn't exist
+        try {
+          const userDoc = (await fyo.doc.getDoc(
+            'User',
+            username as string
+          )) as User;
+          const isValid = await userDoc.login(password as string);
+
+          if (!isValid) {
+            setError(this.t`Invalid Password`);
+            return;
+          }
+
+          fyo.auth.user = username;
+
+          if (userDoc.isSuperAdmin) {
+            await this.showDbSelector();
+          }
+          // If regular user, we are already connected to the correct DB via showSetupWizardOrDesk
+          // so we just stay on Desk (which showSetupWizardOrDesk sets activeScreen to)
+        } catch (e) {
+          console.error(e);
+          setError(this.t`Invalid Username or Password`);
+          // Disconnect if failed login to reset state?
+          // For now, showDbSelector clears state roughly
+          if (this.activeScreen === Screen.Desk) {
+            await this.showDbSelector();
+            this.activeScreen = Screen.Login;
+          }
+        }
+      } catch (error) {
+        setError(this.t`Could not connect to database`);
+        console.error(error);
+      }
     },
     async setSearcher(): Promise<void> {
       this.searcher = new Search(fyo);

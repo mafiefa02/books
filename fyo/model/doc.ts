@@ -3,7 +3,12 @@ import { Converter } from 'fyo/core/converter';
 import { DocValue, DocValueMap, RawValueMap } from 'fyo/core/types';
 import { Verb } from 'fyo/telemetry/types';
 import { DEFAULT_USER } from 'fyo/utils/consts';
-import { ConflictError, MandatoryError, NotFoundError } from 'fyo/utils/errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  MandatoryError,
+  NotFoundError,
+} from 'fyo/utils/errors';
 import Observable from 'fyo/utils/observable';
 import {
   DynamicLinkField,
@@ -45,7 +50,8 @@ import {
 } from './types';
 import { validateOptions, validateRequired } from './validationFunction';
 import { getShouldDocSyncToERPNext } from 'src/utils/erpnextSync';
-import { ModelNameEnum } from 'models/types';
+import { ModelNameEnum, UserAction } from 'models/types';
+import { User } from 'models/baseModels/User/User';
 
 export class Doc extends Observable<DocValue | Doc[]> {
   /* eslint-disable @typescript-eslint/no-floating-promises */
@@ -888,6 +894,7 @@ export class Doc extends Observable<DocValue | Doc[]> {
   }
 
   async _insert() {
+    await this.checkPermissions('create');
     this._setBaseMetaValues();
     await this._preSync();
     await setName(this, this.fyo);
@@ -906,6 +913,7 @@ export class Doc extends Observable<DocValue | Doc[]> {
   }
 
   async _update() {
+    await this.checkPermissions('write');
     await this._validateDbNotModified();
     this._updateModifiedMetaValues();
     await this._preSync();
@@ -971,6 +979,7 @@ export class Doc extends Observable<DocValue | Doc[]> {
   }
 
   async delete() {
+    await this.checkPermissions('delete');
     if (this.notInserted && this.name) {
       this.fyo.doc.removeFromCache(this.schemaName, this.name);
     }
@@ -988,6 +997,7 @@ export class Doc extends Observable<DocValue | Doc[]> {
   }
 
   async submit() {
+    await this.checkPermissions('submit');
     if (!this.schema.isSubmittable || this.submitted || this.cancelled) {
       return;
     }
@@ -1091,6 +1101,20 @@ export class Doc extends Observable<DocValue | Doc[]> {
     ) as RawValueMap;
 
     return this.fyo.doc.getNewDoc(this.schemaName, rawUpdateMap, true);
+  }
+
+  async checkPermissions(action: UserAction) {
+    const currentUserName = this.fyo.auth.user;
+    if (!currentUserName) throw new ForbiddenError('Not logged in');
+
+    const user = (await this.fyo.doc.getDoc('User', currentUserName)) as User;
+
+    const hasPermission = await user.ableTo(action, this.schemaName);
+    if (!hasPermission) {
+      throw new ForbiddenError(
+        `User ${currentUserName} is not allowed to ${action} ${this.schemaName}`
+      );
+    }
   }
 
   /**

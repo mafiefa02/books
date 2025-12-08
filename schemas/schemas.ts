@@ -82,6 +82,9 @@ import IntegrationErrorLog from './app/IntegrationErrorLog.json';
 import ItemGroup from './app/ItemGroup.json';
 import { Schema, SchemaStub } from './types';
 import ItemEnquiry from './app/ItemEnquiry.json';
+import Role from './app/Role.json';
+import User from './app/User.json';
+import RolePermission from './app/RolePermission.json';
 
 export const coreSchemas: Schema[] = [
   PatchRun as Schema,
@@ -97,6 +100,10 @@ export const metaSchemas: SchemaStub[] = [
 ];
 
 export const appSchemas: Schema[] | SchemaStub[] = [
+  User as Schema,
+  Role as Schema,
+  RolePermission as Schema,
+
   Misc as Schema,
   SetupWizard as Schema,
   GetStarted as Schema,

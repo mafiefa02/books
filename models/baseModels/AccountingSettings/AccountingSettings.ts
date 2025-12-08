@@ -14,6 +14,7 @@ import { createDiscountAccount } from 'src/setup/setupInstance';
 import { getCountryInfo } from 'utils/misc';
 
 export class AccountingSettings extends Doc {
+  companyIdentifier?: string;
   enableDiscounting?: boolean;
   enableInventory?: boolean;
   enablePriceList?: boolean;

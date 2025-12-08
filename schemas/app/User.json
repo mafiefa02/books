@@ -1,0 +1,40 @@
+{
+  "name": "User",
+  "label": "User",
+  "isSingle": false,
+  "naming": "manual",
+  "fields": [
+    {
+      "fieldname": "email",
+      "label": "Email",
+      "fieldtype": "Data",
+      "required": true
+    },
+    {
+      "fieldname": "username",
+      "label": "Username",
+      "fieldtype": "Data",
+      "required": true
+    },
+    {
+      "fieldname": "password",
+      "label": "Password",
+      "fieldtype": "Data",
+      "required": true
+    },
+    {
+      "fieldname": "role",
+      "label": "Role",
+      "fieldtype": "Link",
+      "target": "Role"
+    },
+    {
+      "fieldname": "isSuperAdmin",
+      "label": "Is Super Admin",
+      "fieldtype": "Check",
+      "default": 0,
+      "description": "Super admins have full access regardless of roles"
+    }
+  ],
+  "keywordFields": ["email", "role"]
+}

@@ -38,6 +38,7 @@ export default async function setupInstance(
 
   fyo.store.skipTelemetryLogging = true;
   await initializeDatabase(dbPath, country, fyo);
+  await createDefaultAdminUser(fyo);
   await updateSystemSettings(setupWizardOptions, fyo);
   await updateAccountingSettings(setupWizardOptions, fyo);
   await updatePrintSettings(setupWizardOptions, fyo);
@@ -60,6 +61,36 @@ export default async function setupInstance(
   }
 
   fyo.store.skipTelemetryLogging = false;
+}
+
+async function createDefaultAdminUser(fyo: Fyo) {
+  const userDoc = {
+    username: 'Administrator',
+    password: 'admin',
+    email: 'admin@example.com',
+    isSuperAdmin: true,
+    enabled: true,
+    name: 'Administrator',
+    createdBy: 'Administrator',
+    modifiedBy: 'Administrator',
+    creation: new Date(),
+    modified: new Date(),
+    docstatus: 0,
+  };
+
+  const canCreate = await checkIfExactRecordAbsent(
+    ModelNameEnum.User,
+    userDoc,
+    fyo
+  );
+  if (!canCreate) {
+    return;
+  }
+
+  // Use direct DB insert to bypass Doc class permission checks
+  // which would fail because the user doesn't exist yet.
+  await fyo.db.insert(ModelNameEnum.User, userDoc);
+  fyo.auth.user = userDoc.username;
 }
 
 async function createDefaultEntries(fyo: Fyo) {
@@ -95,8 +126,10 @@ async function updateAccountingSettings(
   const accountingSettings = (await fyo.doc.getDoc(
     'AccountingSettings'
   )) as AccountingSettings;
+  const companyIdentifier = getRandomString();
   await accountingSettings.setAndSync({
     companyName,
+    companyIdentifier,
     country,
     fullname,
     email,

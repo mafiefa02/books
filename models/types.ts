@@ -9,7 +9,11 @@ export type InvoiceStatus =
   | 'Unpaid'
   | 'PartlyPaid';
 
+export type UserAction = 'read' | 'write' | 'create' | 'delete' | 'submit' | 'cancel';
+
 export enum ModelNameEnum {
+  User = "User",
+  Role = "Role",
   Account = 'Account',
   AccountingLedgerEntry = 'AccountingLedgerEntry',
   AccountingSettings = 'AccountingSettings',

@@ -81,12 +81,20 @@ export function updateConfigFiles(fyo: Fyo): ConfigFile {
   const configFiles = fyo.config.get('files', []) as ConfigFile[];
 
   const companyName = fyo.singles.AccountingSettings!.companyName as string;
+  const companyIdentifier = fyo.singles.AccountingSettings!
+    .companyIdentifier as string;
   const id = fyo.singles.SystemSettings!.instanceId as string;
   const dbPath = fyo.db.dbPath!;
   const openCount = fyo.singles.Misc!.openCount as number;
 
   const fileIndex = configFiles.findIndex((f) => f.id === id);
-  let newFile = { id, companyName, dbPath, openCount } as ConfigFile;
+  let newFile = {
+    id,
+    companyName,
+    dbPath,
+    openCount,
+    companyIdentifier,
+  } as ConfigFile;
 
   if (fileIndex === -1) {
     configFiles.push(newFile);
@@ -94,6 +102,7 @@ export function updateConfigFiles(fyo: Fyo): ConfigFile {
     configFiles[fileIndex].companyName = companyName;
     configFiles[fileIndex].dbPath = dbPath;
     configFiles[fileIndex].openCount = openCount;
+    configFiles[fileIndex].companyIdentifier = companyIdentifier;
     newFile = configFiles[fileIndex];
   }
 

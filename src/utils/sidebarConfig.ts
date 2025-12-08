@@ -2,9 +2,23 @@ import { t } from 'fyo';
 import { routeFilters } from 'src/utils/filters';
 import { fyo } from '../initFyo';
 import { SidebarConfig, SidebarItem, SidebarRoot } from './types';
+import { User } from 'models/baseModels/User/User';
 
-export function getSidebarConfig(): SidebarConfig {
-  const sideBar = getCompleteSidebar();
+export async function getSidebarConfig(): Promise<SidebarConfig> {
+  let isSuperAdmin = false;
+  try {
+    const username = fyo.auth.user;
+    if (username) {
+      const userDoc = (await fyo.doc.getDoc('User', username)) as User;
+      if (userDoc) {
+        isSuperAdmin = !!userDoc.isSuperAdmin;
+      }
+    }
+  } catch (e) {
+    console.error('Failed to fetch user for sidebar config', e);
+  }
+
+  const sideBar = getCompleteSidebar(isSuperAdmin);
   return getFilteredSidebar(sideBar);
 }
 
@@ -142,7 +156,7 @@ function getReportSidebar() {
   };
 }
 
-function getCompleteSidebar(): SidebarConfig {
+function getCompleteSidebar(isSuperAdmin: boolean): SidebarConfig {
   return [
     {
       label: t`Get Started`,
@@ -308,6 +322,13 @@ function getCompleteSidebar(): SidebarConfig {
       icon: 'settings',
       route: '/chart-of-accounts',
       items: [
+        {
+          label: t`Users`,
+          name: 'users',
+          route: '/list/User',
+          schemaName: 'User',
+          hidden: () => !isSuperAdmin,
+        },
         {
           label: t`Chart of Accounts`,
           name: 'chart-of-accounts',

@@ -104,6 +104,9 @@ async function checkSingleLinks(fyo: Fyo) {
 }
 
 async function setCreds(fyo: Fyo) {
+  if (fyo.auth.user) {
+    return;
+  }
   const email = (await fyo.getValue(
     ModelNameEnum.AccountingSettings,
     'email'

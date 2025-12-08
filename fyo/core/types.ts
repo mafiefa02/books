@@ -43,6 +43,7 @@ export interface ConfigFile {
   companyName: string;
   dbPath: string;
   openCount: number;
+  companyIdentifier?: string;
 }
 
 export interface FyoConfig {

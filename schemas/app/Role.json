@@ -1,0 +1,19 @@
+{
+  "name": "Role",
+  "label": "Role",
+  "naming": "manual",
+  "fields": [
+    {
+      "fieldname": "roleName",
+      "label": "Role Name",
+      "fieldtype": "Data",
+      "required": true
+    },
+    {
+      "fieldname": "permissions",
+      "label": "Permissions",
+      "fieldtype": "Table",
+      "target": "RolePermission"
+    }
+  ]
+}

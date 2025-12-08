@@ -13,6 +13,13 @@
       "section": "Default"
     },
     {
+      "fieldname": "companyIdentifier",
+      "label": "Company Identifier",
+      "fieldtype": "Data",
+      "hidden": true,
+      "readOnly": true
+    },
+    {
       "label": "Company Name",
       "fieldname": "companyName",
       "fieldtype": "Data",
