@@ -1,0 +1,8 @@
+{
+  "name": "RoleSettings",
+  "label": "Role Settings",
+  "isSingle": true,
+  "isChild": false,
+  "isSubmittable": false,
+  "fields": []
+}

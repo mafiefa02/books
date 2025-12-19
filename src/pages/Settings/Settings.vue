@@ -22,8 +22,10 @@
 
       <!-- Section Container -->
       <div v-if="doc" class="overflow-auto custom-scroll custom-scroll-thumb1">
+        <ManageRolesUsers v-if="activeTab === ModelNameEnum.RoleSettings" />
         <CommonFormSection
           v-for="([name, fields], idx) in activeGroup.entries()"
+          v-else
           :key="name + idx"
           ref="section"
           class="p-4"
@@ -76,6 +78,11 @@
           {{ tabLabels[key] }}
         </div>
       </div>
+      <CreateAdminModal
+        v-if="showAdminModal"
+        @created="onAdminCreated"
+        @cancel="onAdminCancelled"
+      />
     </template>
   </FormContainer>
 </template>
@@ -98,17 +105,27 @@ import { docsPathRef } from 'src/utils/refs';
 import { UIGroupedFields } from 'src/utils/types';
 import { computed, defineComponent, inject } from 'vue';
 import CommonFormSection from '../CommonForm/CommonFormSection.vue';
+import ManageRolesUsers from './ManageRolesUsers.vue';
+import CreateAdminModal from './CreateAdminModal.vue';
 
 const COMPONENT_NAME = 'Settings';
 
 export default defineComponent({
-  components: { FormContainer, Button, FormHeader, CommonFormSection },
+  components: {
+    FormContainer,
+    Button,
+    FormHeader,
+    CommonFormSection,
+    ManageRolesUsers,
+    CreateAdminModal,
+  },
   provide() {
     return { doc: computed(() => this.doc) };
   },
   setup() {
     return {
       shortcuts: inject(shortcutsKey),
+      ModelNameEnum,
     };
   },
   data() {
@@ -116,10 +133,12 @@ export default defineComponent({
       errors: {},
       activeTab: ModelNameEnum.AccountingSettings,
       groupedFields: null,
+      showAdminModal: false,
     } as {
       errors: Record<string, string>;
       activeTab: string;
       groupedFields: null | UIGroupedFields;
+      showAdminModal: boolean;
     };
   },
   computed: {
@@ -132,6 +151,7 @@ export default defineComponent({
         ModelNameEnum.ERPNextSyncSettings,
         ModelNameEnum.PrintSettings,
         ModelNameEnum.SystemSettings,
+        ModelNameEnum.RoleSettings,
       ].some((s) => this.fyo.singles[s]?.canSave);
     },
     doc(): Doc | null {
@@ -151,6 +171,7 @@ export default defineComponent({
         [ModelNameEnum.POSSettings]: this.t`POS Settings`,
         [ModelNameEnum.ERPNextSyncSettings]: this.t`ERPNext Sync`,
         [ModelNameEnum.SystemSettings]: this.t`System`,
+        [ModelNameEnum.RoleSettings]: this.t`Organization Roles`,
       };
     },
     schemas(): Schema[] {
@@ -159,6 +180,8 @@ export default defineComponent({
       const enablePOS = !!this.fyo.singles.InventorySettings?.enablePointOfSale;
       const enableERPNextSync =
         !!this.fyo.singles.AccountingSettings?.enableERPNextSync;
+      const enableOrganizationRoles =
+        !!this.fyo.singles.AccountingSettings?.enableOrganizationRoles;
 
       return [
         ModelNameEnum.AccountingSettings,
@@ -168,6 +191,7 @@ export default defineComponent({
         ModelNameEnum.ERPNextSyncSettings,
         ModelNameEnum.PrintSettings,
         ModelNameEnum.SystemSettings,
+        ModelNameEnum.RoleSettings,
       ]
         .filter((s) => {
           if (s === ModelNameEnum.InventorySettings && !enableInventory) {
@@ -182,6 +206,10 @@ export default defineComponent({
             return false;
           }
 
+          if (s === ModelNameEnum.RoleSettings && !enableOrganizationRoles) {
+            return false;
+          }
+
           return true;
         })
         .map((s) => this.fyo.schemaMap[s]!);
@@ -193,6 +221,9 @@ export default defineComponent({
 
       const group = this.groupedFields.get(this.activeTab);
       if (!group) {
+        if (this.activeTab === ModelNameEnum.RoleSettings) {
+          return new Map();
+        }
         throw new ValidationError(
           `Tab group ${this.activeTab} has no value set`
         );
@@ -284,6 +315,15 @@ export default defineComponent({
       const { fieldname } = field;
       delete this.errors[fieldname];
 
+      if (fieldname === 'enableOrganizationRoles' && value === true) {
+        const users = await this.fyo.db.getAll('User', {
+          filters: { role: 'Admin' },
+        });
+        if (users.length === 0) {
+          this.showAdminModal = true;
+        }
+      }
+
       try {
         await this.doc?.set(fieldname, value ?? '');
       } catch (err) {
@@ -327,7 +367,39 @@ export default defineComponent({
         tabbed.get(section)!.push(field);
       }
 
+      // Explicitly add RoleSettings if enabled (present in schemas) but has no fields
+      if (
+        this.schemas.some((s) => s.name === ModelNameEnum.RoleSettings) &&
+        !grouped.has(ModelNameEnum.RoleSettings)
+      ) {
+        grouped.set(ModelNameEnum.RoleSettings, new Map());
+      }
+
       this.groupedFields = grouped;
+    },
+    async onAdminCreated() {
+      this.showAdminModal = false;
+      const users = await this.fyo.db.getAll('User', {
+        filters: { role: 'Admin' },
+      });
+
+      if (users.length > 0) {
+        // Auto-login
+        this.fyo.auth.user = users[0].name as string;
+
+        // Ensure the setting is checked
+        const accountingSettings =
+          this.fyo.singles[ModelNameEnum.AccountingSettings];
+        if (accountingSettings) {
+          await accountingSettings.set('enableOrganizationRoles', 1);
+        }
+      }
+      this.update();
+    },
+    async onAdminCancelled() {
+      this.showAdminModal = false;
+      await this.doc?.set('enableOrganizationRoles', 0);
+      this.update();
     },
   },
 });

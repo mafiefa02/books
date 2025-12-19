@@ -35,6 +35,10 @@
       @setup-complete="setupComplete"
       @setup-canceled="showDbSelector"
     />
+    <Login
+      v-if="activeScreen === 'Login'"
+      @login-success="onLoginSuccess"
+    />
 
     <!-- Render target for toasts -->
     <div
@@ -54,6 +58,7 @@ import { handleErrorWithDialog } from './errorHandling';
 import { fyo } from './initFyo';
 import DatabaseSelector from './pages/DatabaseSelector.vue';
 import Desk from './pages/Desk.vue';
+import Login from './pages/Login.vue';
 import SetupWizard from './pages/SetupWizard/SetupWizard.vue';
 import setupInstance from './setup/setupInstance';
 import { SetupWizardOptions } from './setup/types';
@@ -80,6 +85,7 @@ enum Screen {
   Desk = 'Desk',
   DatabaseSelector = 'DatabaseSelector',
   SetupWizard = 'SetupWizard',
+  Login = 'Login',
 }
 
 export default defineComponent({
@@ -89,6 +95,7 @@ export default defineComponent({
     SetupWizard,
     DatabaseSelector,
     WindowsTitleBar,
+    Login,
   },
   setup() {
     const keys = useKeys();
@@ -230,6 +237,15 @@ export default defineComponent({
       await initializeInstance(filePath, false, countryCode, fyo);
       await updatePrintTemplates(fyo);
 
+      const enableOrganizationRoles =
+        !!fyo.singles.AccountingSettings?.enableOrganizationRoles;
+
+      if (enableOrganizationRoles) {
+        this.dbPath = filePath;
+        this.activeScreen = Screen.Login;
+        return;
+      }
+
       const syncSettingsDoc = (await fyo.doc.getDoc(
         ModelNameEnum.ERPNextSyncSettings
       )) as ERPNextSyncSettings;
@@ -252,6 +268,9 @@ export default defineComponent({
       }
 
       await this.setDesk(filePath);
+    },
+    async onLoginSuccess() {
+      await this.setDesk(this.dbPath);
     },
     async handleConnectionFailed(error: Error, actionSymbol: symbol) {
       await this.showDbSelector();

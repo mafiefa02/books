@@ -1,0 +1,29 @@
+{
+  "name": "Role",
+  "label": "Role",
+  "naming": "random",
+  "titleField": "role_name",
+  "fields": [
+    {
+      "fieldname": "role_name",
+      "label": "Role Name",
+      "fieldtype": "Data",
+      "required": true,
+      "section": "Details"
+    },
+    {
+      "fieldname": "name",
+      "label": "Role ID",
+      "fieldtype": "Data",
+      "readOnly": true,
+      "section": "Details"
+    },
+    {
+      "fieldname": "permissions",
+      "label": "Permissions",
+      "fieldtype": "Table",
+      "target": "RolePermissions"
+    }
+  ],
+  "keywordFields": ["role_name"]
+}

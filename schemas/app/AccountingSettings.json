@@ -164,6 +164,13 @@
       "section": "Features"
     },
     {
+      "fieldname": "enableOrganizationRoles",
+      "label": "Enable Roles Within Organization",
+      "fieldtype": "Check",
+      "default": false,
+      "section": "Features"
+    },
+    {
       "fieldname": "fiscalYearStart",
       "label": "Fiscal Year Start Date",
       "fieldtype": "Date",

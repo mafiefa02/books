@@ -19,10 +19,10 @@
       "
       style="height: 700px"
     >
-      <!-- Welcome to Frappe Books -->
+      <!-- Welcome Title -->
       <div class="px-4 py-4">
         <h1 class="text-2xl font-semibold select-none dark:text-gray-25">
-          {{ t`Welcome to Frappe Books` }}
+          {{ t`Welcome to Accounting` }}
         </h1>
         <p class="text-gray-600 dark:text-gray-400 text-base select-none">
           {{
@@ -35,6 +35,7 @@
 
       <!-- New File (Blue Icon) -->
       <div
+        v-if="!files?.length"
         data-testid="create-new-file"
         class="px-4 h-row-largest flex flex-row items-center gap-4 p-2"
         :class="
@@ -93,40 +94,6 @@
           </p>
           <p class="text-sm text-gray-600 dark:text-gray-400">
             {{ t`Load an existing company from your computer` }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Create Demo (Pink Icon) -->
-      <div
-        v-if="!files?.length"
-        class="px-4 h-row-largest flex flex-row items-center gap-4 p-2"
-        :class="
-          creatingDemo
-            ? ''
-            : 'hover:bg-gray-50 dark:hover:bg-gray-890 cursor-pointer'
-        "
-        @click="createDemo"
-      >
-        <div
-          class="
-            w-8
-            h-8
-            rounded-full
-            bg-pink-500
-            dark:bg-pink-600
-            relative
-            flex-center
-          "
-        >
-          <feather-icon name="monitor" class="w-4 h-4 text-white" />
-        </div>
-        <div>
-          <p class="font-medium dark:text-gray-200">
-            {{ t`Create Demo` }}
-          </p>
-          <p class="text-sm text-gray-600 dark:text-gray-400">
-            {{ t`Create a demo company to try out Frappe Books` }}
           </p>
         </div>
       </div>

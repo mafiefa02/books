@@ -1,0 +1,43 @@
+{
+  "name": "User",
+  "label": "User",
+  "naming": "random",
+  "titleField": "full_name",
+  "fields": [
+    {
+      "fieldname": "authname",
+      "label": "Authentication ID",
+      "fieldtype": "Data",
+      "required": true,
+      "section": "Authentication"
+    },
+    {
+      "fieldname": "authpass",
+      "label": "Password",
+      "fieldtype": "Data",
+      "required": true,
+      "section": "Authentication"
+    },
+    {
+      "fieldname": "full_name",
+      "label": "Full Name",
+      "fieldtype": "Data",
+      "required": true,
+      "section": "Details"
+    },
+    {
+      "fieldname": "name",
+      "label": "User ID",
+      "fieldtype": "Data",
+      "readOnly": true,
+      "section": "Details"
+    },
+    {
+      "fieldname": "role",
+      "label": "Role",
+      "fieldtype": "Link",
+      "target": "Role"
+    }
+  ],
+  "keywordFields": ["full_name", "role", "authname"]
+}

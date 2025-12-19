@@ -1,0 +1,50 @@
+{
+  "name": "RolePermissions",
+  "label": "Role Permissions",
+  "isChild": true,
+  "fields": [
+    {
+      "fieldname": "documentType",
+      "label": "Feature / Document",
+      "fieldtype": "Select",
+      "options": ["Sales Invoice", "Payment", "Item", "Customer"],
+      "required": true
+    },
+    {
+      "fieldname": "readAccess",
+      "label": "Read",
+      "fieldtype": "Check",
+      "default": 1
+    },
+    {
+      "fieldname": "writeAccess",
+      "label": "Write/Edit",
+      "fieldtype": "Check",
+      "default": 0
+    },
+    {
+      "fieldname": "createAccess",
+      "label": "Create",
+      "fieldtype": "Check",
+      "default": 0
+    },
+    {
+      "fieldname": "deleteAccess",
+      "label": "Delete",
+      "fieldtype": "Check",
+      "default": 0
+    },
+    {
+      "fieldname": "submitAccess",
+      "label": "Submit",
+      "fieldtype": "Check",
+      "default": 0
+    },
+    {
+      "fieldname": "cancelAccess",
+      "label": "Cancel",
+      "fieldtype": "Check",
+      "default": 0
+    }
+  ]
+}
